@@ -11,12 +11,26 @@
 <meta name="apple-mobile-web-app-title" content="MS Coach">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<style>html,body{margin:0;height:100%;background:#000}</style>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#msg{display:none;padding:40px 24px;text-align:center}
+</style>
 </head>
 <body>
+<div id="msg">Coach link missing its key.</div>
 <script>
 var COACH = 'https://script.google.com/macros/s/AKfycbzGUdo-6frjWwUV6Xxluz2ZcaG7Dq5-ls2K5RjD4MZVDc1yst6LgRJADtGGAi6txJFk0Q/exec';
-if (COACH.indexOf('https://') === 0) location.replace(COACH);
+var k = new URLSearchParams(location.search).get('k') || '';
+try { if (k) localStorage.setItem('mscCoachKey', k); else k = localStorage.getItem('mscCoachKey') || ''; } catch (e) {}
+if (/^[a-f0-9]{64}$/.test(k)) {
+  var f = document.createElement('iframe');
+  f.src = COACH + '?k=' + k;
+  f.allow = 'autoplay; fullscreen';
+  document.body.appendChild(f);
+} else {
+  document.getElementById('msg').style.display = 'block';
+}
 </script>
 </body>
 </html>
