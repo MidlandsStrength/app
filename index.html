@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midlands Strength</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Midlands Strength">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#msg{display:none;padding:40px 24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="msg">Open the link your coach sent you.</div>
+<script>
+var APP = 'https://script.google.com/macros/s/AKfycbxo4B1XQU5_1X_i35VmI-0Wb0PzQWew0fJyZD6qeGiwZpgk3Hb4j2kFyZUEbeL6HDuC/exec';
+var t = new URLSearchParams(location.search).get('clientToken') || '';
+try { if (t) localStorage.setItem('mscToken', t); else t = localStorage.getItem('mscToken') || ''; } catch (e) {}
+if (/^[a-f0-9]{40}$/.test(t)) {
+  var f = document.createElement('iframe');
+  f.src = APP + '?clientToken=' + t;
+  f.allow = 'autoplay; fullscreen';
+  document.body.appendChild(f);
+} else {
+  document.getElementById('msg').style.display = 'block';
+}
+</script>
+</body>
+</html>
