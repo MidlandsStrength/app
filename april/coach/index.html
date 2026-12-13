@@ -15,14 +15,20 @@
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,sans-serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #msg{display:none;padding:40px 24px;text-align:center}
+#nut{position:fixed;inset:0;z-index:10;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#nut .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:3px solid #3333D6}
+#nut button{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:9px 12px;background:#FFDD2D;color:#0a0a0a}
+#nut b{color:#FFDD2D;font-size:18px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nut iframe{position:static;flex:1;height:auto}
 </style>
 </head>
 <body>
 <div id="msg">Coach link missing its key.</div>
 <script>
 var COACH = 'https://script.google.com/macros/s/AKfycbxpjyeSemyOskMkxAgfV6qd8UPNwUsVeM1kUrlKrS9NNNOd9d3hZNDGiUYoICckVKZqSA/exec';
+var KEY_NAME = 'mscCoachKeyA';
 var k = new URLSearchParams(location.search).get('k') || '';
-try { if (k) localStorage.setItem('mscCoachKeyA', k); else k = localStorage.getItem('mscCoachKeyA') || ''; } catch (e) {}
+try { if (k) localStorage.setItem(KEY_NAME, k); else k = localStorage.getItem(KEY_NAME) || ''; } catch (e) {}
 if (/^[a-f0-9]{64}$/.test(k)) {
   var f = document.createElement('iframe');
   f.src = COACH + '?k=' + k;
@@ -31,6 +37,26 @@ if (/^[a-f0-9]{64}$/.test(k)) {
 } else {
   document.getElementById('msg').style.display = 'block';
 }
+
+// Nutrition builder: the coach app asks this page to open it full screen (Google pages can't open
+// another Google app page inside themselves). Only links to this coach app's own /exec are accepted.
+window.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (typeof d.msNut !== 'string' || !/\.googleusercontent\.com$/.test(e.origin)) return;
+  if (d.msNut.indexOf(COACH + '?') !== 0) return;
+  try { e.source.postMessage({ msNutOk: 1 }, '*'); } catch (x) {}
+  if (document.getElementById('nut')) return;
+  var o = document.createElement('div');
+  o.id = 'nut';
+  o.innerHTML = '<div class="bar"><button>‹ Back</button><b></b></div>';
+  o.querySelector('b').textContent = '🥗 ' + String(d.title || '');
+  o.querySelector('button').onclick = function () { o.remove(); };
+  var n = document.createElement('iframe');
+  n.src = d.msNut;
+  n.allow = 'clipboard-write';
+  o.appendChild(n);
+  document.body.appendChild(o);
+});
 </script>
 </body>
 </html>
